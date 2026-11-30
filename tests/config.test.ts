@@ -6,7 +6,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -160,8 +160,10 @@ describe("loadConfig", () => {
 });
 
 describe("DEFAULT_SAVE_PATH", () => {
-  it("is ~/.pi/pi-feishu/auth.json", () => {
-    expect(DEFAULT_SAVE_PATH).toMatch(/pi-feishu\/auth\.json$/);
+  it("is <home>/.pi/pi-feishu/auth.json", () => {
+    expect(DEFAULT_SAVE_PATH).toBe(
+      join(homedir(), ".pi", "pi-feishu", "auth.json"),
+    );
   });
 });
 

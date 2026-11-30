@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { processAttachments } from "../../src/feishu/attachments.js";
 import type { NormalizedMessage } from "../../src/feishu/channel.js";
 import { createMockMessage } from "../__fixtures__/mocks.js";
@@ -8,12 +11,22 @@ function testMsg(resources: any[]): NormalizedMessage {
 }
 
 describe("processAttachments", () => {
+  let downloadDir: string;
+
+  beforeEach(() => {
+    downloadDir = mkdtempSync(join(tmpdir(), "pi-feishu-attachments-"));
+  });
+
+  afterEach(() => {
+    rmSync(downloadDir, { recursive: true, force: true });
+  });
+
   it("returns empty result when msg has no resources", async () => {
     const channel = { downloadMessageResource: vi.fn() };
     const result = await processAttachments(
       channel as any,
       testMsg([]),
-      "/tmp/test",
+      downloadDir,
     );
     expect(result.images).toEqual([]);
     expect(result.text).toBe("");
@@ -28,7 +41,7 @@ describe("processAttachments", () => {
     const msg = testMsg([
       { type: "image", fileKey: "img-1", fileName: "photo.png" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(channel.downloadMessageResource).toHaveBeenCalledWith(
       "msg-1",
@@ -58,7 +71,7 @@ describe("processAttachments", () => {
         downloadMessageResource: vi.fn().mockResolvedValue(Buffer.from("x")),
       };
       const msg = testMsg([{ type: "image", fileKey: "k", fileName }]);
-      const result = await processAttachments(channel as any, msg, "/tmp/test");
+      const result = await processAttachments(channel as any, msg, downloadDir);
       expect(result.images[0].mimeType).toBe(expectedMime);
     }
   });
@@ -73,7 +86,7 @@ describe("processAttachments", () => {
     const msg = testMsg([
       { type: "file", fileKey: "file-1", fileName: "code.js" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.text).toContain("[文件内容: code.js]");
     expect(result.text).toContain(textContent);
@@ -88,10 +101,10 @@ describe("processAttachments", () => {
     const msg = testMsg([
       { type: "file", fileKey: "file-1", fileName: "data.bin" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.text).toContain("[文件: data.bin");
-    expect(result.text).toContain("/tmp/test/data.bin");
+    expect(result.text).toContain(join(downloadDir, "data.bin"));
     expect(result.images).toEqual([]);
   });
 
@@ -109,7 +122,7 @@ describe("processAttachments", () => {
       { type: "image", fileKey: "img-1", fileName: "a.png" },
       { type: "file", fileKey: "file-1", fileName: "readme.txt" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.images).toHaveLength(1);
     expect(result.text).toContain("[文件内容: readme.txt]");
@@ -126,7 +139,7 @@ describe("processAttachments", () => {
     const msg = testMsg([
       { type: "file", fileKey: "bad", fileName: "missing.pdf" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.text).toContain("下载失败");
     expect(result.text).toContain("missing.pdf");
@@ -145,10 +158,10 @@ describe("processAttachments", () => {
     const msg = testMsg([
       { type: "file", fileKey: "f", fileName: "binary.pdf" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.text).toContain("[文件: binary.pdf");
-    expect(result.text).toContain("/tmp/test/binary.pdf");
+    expect(result.text).toContain(join(downloadDir, "binary.pdf"));
     expect(result.text).not.toContain("[文件内容: binary.pdf]");
   });
 
@@ -160,7 +173,7 @@ describe("processAttachments", () => {
     };
 
     const msg = testMsg([{ type: "file", fileKey: "file-1" }]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.text).toContain("[文件内容: file-1.bin]");
   });
@@ -176,7 +189,7 @@ describe("processAttachments", () => {
       { type: "audio", fileKey: "aud-1", fileName: "recording.mp3" },
       { type: "video", fileKey: "vid-1", fileName: "clip.mp4" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test");
+    const result = await processAttachments(channel as any, msg, downloadDir);
 
     expect(result.text).toContain("[音频: recording.mp3");
     expect(result.text).toContain("[视频: clip.mp4");
@@ -189,7 +202,7 @@ describe("processAttachments", () => {
       { type: "sticker", fileKey: "stick-1" },
       { type: "image", fileKey: "img-1", fileName: "a.png" },
     ]);
-    await processAttachments(channel as any, msg, "/tmp/test");
+    await processAttachments(channel as any, msg, downloadDir);
 
     expect(channel.downloadMessageResource).toHaveBeenCalledTimes(1);
     expect(channel.downloadMessageResource).toHaveBeenCalledWith(
@@ -208,7 +221,7 @@ describe("processAttachments", () => {
     const msg = testMsg([
       { type: "image", fileKey: "img-1", fileName: "photo.png" },
     ]);
-    const result = await processAttachments(channel as any, msg, "/tmp/test", [
+    const result = await processAttachments(channel as any, msg, downloadDir, [
       "text",
     ]);
 
@@ -219,6 +232,6 @@ describe("processAttachments", () => {
     );
     expect(result.images).toHaveLength(0);
     expect(result.text).toContain("[图片: photo.png");
-    expect(result.text).toContain("/tmp/test/photo.png");
+    expect(result.text).toContain(join(downloadDir, "photo.png"));
   });
 });

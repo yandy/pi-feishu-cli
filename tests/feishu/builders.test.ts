@@ -1,13 +1,13 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import type { RawCardActionEvent } from "@larksuiteoapi/node-sdk";
 import { normalizeCardAction } from "@larksuiteoapi/node-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildModelsCard } from "../../src/feishu/cards/models.js";
 import { buildSessionsCard } from "../../src/feishu/cards/sessions.js";
 import { initRuntime } from "../../src/runtime.js";
+import { sessionDirFor } from "../session-dir.js";
 
 function makeSessionFile(
   sessionDir: string,
@@ -59,10 +59,8 @@ describe("card builders format", () => {
   beforeEach(() => {
     tmpCwd = mkdtempSync(join(tmpdir(), "pi-feishu-test-"));
     mkdirSync(join(tmpCwd, ".pi"), { recursive: true });
-    // Session directory mirrors what pi uses: ~/.pi/agent/sessions/<safe-cwd>
-    const resolvedCwd = tmpCwd.replace(/\/$/, "");
-    const safePath = `--${resolvedCwd.replace(/^\//, "").replace(/[/\\:]/g, "-")}--`;
-    sessionDir = join(getAgentDir(), "sessions", safePath);
+    // Session directory mirrors what pi uses: <agent-dir>/sessions/<safe-cwd>
+    sessionDir = sessionDirFor(tmpCwd);
     mkdirSync(sessionDir, { recursive: true });
   });
 
@@ -194,9 +192,7 @@ describe("session display", () => {
   beforeEach(() => {
     tmpCwd = mkdtempSync(join(tmpdir(), "pi-feishu-test-"));
     mkdirSync(join(tmpCwd, ".pi"), { recursive: true });
-    const resolvedCwd = tmpCwd.replace(/\/$/, "");
-    const safePath = `--${resolvedCwd.replace(/^\//, "").replace(/[/\\:]/g, "-")}--`;
-    sessionDir = join(getAgentDir(), "sessions", safePath);
+    sessionDir = sessionDirFor(tmpCwd);
     mkdirSync(sessionDir, { recursive: true });
   });
 
