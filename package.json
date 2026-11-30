@@ -30,7 +30,7 @@
   "dependencies": {
     "@earendil-works/pi-coding-agent": "^1.6.1",
     "@larksuiteoapi/node-sdk": "^1.66.0",
-    "typebox": "*"
+    "typebox": "^1.4.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
@@ -41,16 +41,18 @@
   },
   "scripts": {
     "dev": "tsc -p tsconfig.build.json --watch",
+    "dev:run": "node --watch dist/cli.js",
     "build": "pnpm run clean && tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit",
-    "check": "biome check --write",
+    "lint": "biome check --error-on-warnings",
+    "format": "biome check --write",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepare": "pnpm run build"
+    "test:coverage": "vitest run --coverage",
+    "prepack": "pnpm run build"
   },
   "files": [
-    "dist/",
-    "!dist/tests/"
+    "dist"
   ]
 }

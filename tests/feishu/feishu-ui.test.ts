@@ -15,10 +15,7 @@ vi.mock("../../src/feishu/context.js", async (importOriginal) => {
   };
 });
 
-import {
-  getFeishuContext,
-  setFeishuContext,
-} from "../../src/feishu/context.js";
+import { setFeishuContext } from "../../src/feishu/context.js";
 
 function setMockContext() {
   setFeishuContext({ chatId: "test-chat", channel: mockChannel } as any);
@@ -58,8 +55,8 @@ describe("createFeishuUIContext", () => {
       const value = yesButton.behaviors[0].value;
       const result = resolveFeishuDialog(value as Record<string, unknown>);
       expect(result).toBeDefined();
-      expect(result!.choice).toBe("是");
-      expect(result!.headerTemplate).toBe("red");
+      expect(result?.choice).toBe("是");
+      expect(result?.headerTemplate).toBe("red");
 
       const confirmed = await promise;
       expect(confirmed).toBe(true);
@@ -80,7 +77,7 @@ describe("createFeishuUIContext", () => {
       const value = noButton.behaviors[0].value;
       const result2 = resolveFeishuDialog(value as Record<string, unknown>);
       expect(result2).toBeDefined();
-      expect(result2!.choice).toBe("否");
+      expect(result2?.choice).toBe("否");
 
       expect(await promise).toBe(false);
     });
@@ -127,7 +124,7 @@ describe("createFeishuUIContext", () => {
       const value = buttons[1].behaviors[0].value;
       const result3 = resolveFeishuDialog(value as Record<string, unknown>);
       expect(result3).toBeDefined();
-      expect(result3!.choice).toBe("选项B");
+      expect(result3?.choice).toBe("选项B");
 
       expect(await promise).toBe("选项B");
     });

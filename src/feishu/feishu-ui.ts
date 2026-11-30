@@ -129,7 +129,7 @@ export function createFeishuUIContext(): ExtensionUIContext {
       return undefined;
     },
     get theme() {
-      return {} as any;
+      return {} as ExtensionUIContext["theme"];
     },
     getAllThemes() {
       return [];

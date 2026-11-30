@@ -161,7 +161,8 @@ describe("card action event parsing", () => {
       operator: { open_id: "ou_xxx" },
       action: { value: { cmd: "session", action: "new" }, tag: "button" },
     };
-    const evt = normalizeCardAction(raw)!;
+    const evt = normalizeCardAction(raw);
+    if (!evt) throw new Error("normalizeCardAction returned undefined");
 
     const currentValue = (evt as any)?.value ?? evt;
     expect(currentValue.cmd).toBeUndefined();
@@ -178,7 +179,8 @@ describe("card action event parsing", () => {
       operator: { open_id: "ou_xxx" },
       action: { value: { cmd: "session", action: "new" }, tag: "button" },
     };
-    const evt = normalizeCardAction(raw)!;
+    const evt = normalizeCardAction(raw);
+    if (!evt) throw new Error("normalizeCardAction returned undefined");
 
     expect(evt.messageId).toBe("om_xxx");
     expect(evt.chatId).toBe("oc_xxx");

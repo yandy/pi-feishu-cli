@@ -39,12 +39,21 @@ const mockSessionPrompt = vi.fn().mockResolvedValue(undefined);
 
 let _messageHandler: ((msg: any) => void) | undefined;
 
+type EventHandler = (...args: unknown[]) => void;
+
+async function invokeMessageHandler(msg: unknown): Promise<void> {
+  if (!_messageHandler) {
+    throw new Error("message handler was not registered on the channel");
+  }
+  await _messageHandler(msg);
+}
+
 function makeChannel() {
   return createMockChannel({
     send: mockChannelSend,
     stream: mockChannelStream,
-    on: vi.fn((event: string, handler: Function) => {
-      if (event === "message") _messageHandler = handler as any;
+    on: vi.fn((event: string, handler: EventHandler) => {
+      if (event === "message") _messageHandler = handler;
     }),
   });
 }
@@ -87,7 +96,7 @@ describe("attachment wiring in message handler", () => {
       mentionedBot: false,
     };
 
-    await _messageHandler!(msg);
+    await invokeMessageHandler(msg);
 
     expect(mockProcessAttachments).toHaveBeenCalledWith(
       channel,
@@ -115,7 +124,7 @@ describe("attachment wiring in message handler", () => {
       mentionedBot: false,
     };
 
-    await _messageHandler!(msg);
+    await invokeMessageHandler(msg);
 
     expect(mockProcessAttachments).not.toHaveBeenCalled();
   });
@@ -137,7 +146,7 @@ describe("attachment wiring in message handler", () => {
       mentionedBot: false,
     };
 
-    await _messageHandler!(msg);
+    await invokeMessageHandler(msg);
 
     expect(mockProcessAttachments).not.toHaveBeenCalled();
   });
@@ -162,7 +171,7 @@ describe("attachment wiring in message handler", () => {
       mentionedBot: false,
     };
 
-    await _messageHandler!(msg);
+    await invokeMessageHandler(msg);
 
     const setUIContextMock = runtime.session.extensionRunner
       .setUIContext as any;
@@ -196,7 +205,7 @@ describe("attachment wiring in message handler", () => {
       mentionedBot: false,
     };
 
-    await _messageHandler!(msg);
+    await invokeMessageHandler(msg);
 
     expect(setUIContextMock.mock.calls.length).toBe(setUIContextCallsBefore);
   });

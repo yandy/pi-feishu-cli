@@ -8,20 +8,44 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@v3
         with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
-      - name: Install devDependencies
-        run: pnpm install --frozen-lockfile
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - name: Verify tag matches package.json version
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          pkg_version="$(node -p "require('./package.json').version")"
+          if [ "$tag_version" != "$pkg_version" ]; then
+            echo "::error::release tag $GITHUB_REF_NAME does not match package.json version $pkg_version"
+            exit 1
+          fi
+      - name: Run lint
+        run: pnpm run lint
+      - name: Run typecheck
+        run: pnpm run typecheck
       - name: Run tests
         run: pnpm run test
+      - name: Verify packed tarball contains build output
+        run: |
+          pack_dir="$RUNNER_TEMP/pack"
+          rm -rf "$pack_dir"
+          mkdir -p "$pack_dir"
+          pnpm pack --pack-destination "$pack_dir"
+          tarball="$(ls "$pack_dir"/*.tgz)"
+          echo "packed: $tarball"
+          tar -tzf "$tarball" | grep -qx "package/package.json"
+          tar -tzf "$tarball" | grep -qx "package/dist/cli.js"
       - name: Publish to npm
         run: pnpm publish --provenance --no-git-checks
