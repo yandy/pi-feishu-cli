@@ -64,39 +64,41 @@ export function createStreamingHandler(
           stream.append(out);
           inThinkBlock = true;
         } else if (sub.type === "error") {
-          stream.append(closeThinkBlock() + "— 模型返回错误 —");
+          stream.append(`${closeThinkBlock()}— 模型返回错误 —`);
           needLineBreak = true;
         }
         break;
       }
 
       case "tool_execution_start":
-        stream.append(closeThinkBlock() + `🔧 ${event.toolName ?? ""}`);
+        stream.append(`${closeThinkBlock()}🔧 ${event.toolName ?? ""}`);
         needLineBreak = true;
         break;
 
       case "tool_execution_update":
-        stream.append(closeThinkBlock() + String(event.partialResult ?? ""));
+        stream.append(
+          `${closeThinkBlock()}${String(event.partialResult ?? "")}`,
+        );
         needLineBreak = true;
         break;
 
       case "tool_execution_end":
-        stream.append(closeThinkBlock() + (event.isError ? "❌" : "✅"));
+        stream.append(`${closeThinkBlock()}${event.isError ? "❌" : "✅"}`);
         needLineBreak = true;
         break;
 
       case "queue_update":
-        stream.append(closeThinkBlock() + "— 消息已排队 —");
+        stream.append(`${closeThinkBlock()}— 消息已排队 —`);
         needLineBreak = true;
         break;
 
       case "compaction_start":
-        stream.append(closeThinkBlock() + "— 压缩中... —");
+        stream.append(`${closeThinkBlock()}— 压缩中... —`);
         needLineBreak = true;
         break;
 
       case "compaction_end":
-        stream.append(closeThinkBlock() + "— 压缩完成 —");
+        stream.append(`${closeThinkBlock()}— 压缩完成 —`);
         needLineBreak = true;
         break;
 

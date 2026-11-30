@@ -2,7 +2,11 @@ import { rmSync } from "node:fs";
 import { rm, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Args as PiArgs } from "@earendil-works/pi-coding-agent";
+import type {
+  ExtensionContext,
+  ExtensionUIContext,
+  Args as PiArgs,
+} from "@earendil-works/pi-coding-agent";
 import {
   type AgentSessionRuntime,
   InteractiveMode,
@@ -34,6 +38,8 @@ import { createMessageHandler } from "./feishu/handler.js";
 import { createStreamingHandler } from "./feishu/streaming.js";
 import { initRuntime } from "./runtime.js";
 import type { FeishuConfig } from "./types.js";
+
+const FEISHU_EXTENSION_MODE = "feishu" as unknown as ExtensionContext["mode"];
 
 export async function resumeMostRecentSession(
   runtime: AgentSessionRuntime,
@@ -364,20 +370,20 @@ export function setupFeishuHandlers(
       return;
     }
 
-    let unlock: () => void;
+    let unlock: () => void = () => {};
     const prev = promptLock;
     promptLock = new Promise<void>((r) => {
       unlock = r;
     });
     await prev;
 
-    let prevUIContext = null as any;
+    let prevUIContext: ExtensionUIContext | null = null;
     try {
       prevUIContext = runtime.session.extensionRunner.getUIContext();
       setFeishuContext({ chatId: msg.chatId, channel });
       runtime.session.extensionRunner.setUIContext(
         feishuUIContext,
-        "feishu" as any,
+        FEISHU_EXTENSION_MODE,
       );
 
       let attachments: ProcessedAttachments | undefined;
@@ -429,13 +435,10 @@ export function setupFeishuHandlers(
           .catch(() => {});
         stopCards.delete(msg.chatId);
       }
-      unlock!();
+      unlock();
       setFeishuContext(null);
       if (prevUIContext) {
-        runtime.session.extensionRunner.setUIContext(
-          prevUIContext,
-          "tui" as any,
-        );
+        runtime.session.extensionRunner.setUIContext(prevUIContext, "tui");
       }
     }
   });

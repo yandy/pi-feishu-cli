@@ -4,7 +4,7 @@
 
 ## 前置要求
 
-- Node.js >= 22.19
+- Node.js >= 22.19（与依赖 `@earendil-works/pi-coding-agent` 的 engines 要求对齐）
 - 已配置 Pi API 密钥（`~/.pi/agent/auth.json`）
 - 已启用机器人能力的飞书应用（权限：`im:message`、`im:message.group_msg`、`card.action.trigger`）
 
@@ -164,12 +164,15 @@ cli.ts (根目录)              CLI 入口 — 解析 CLI 参数，调用 main()
 
 ```bash
 pnpm install
-pnpm run build       # tsc 编译到 dist/
-pnpm run typecheck   # tsc --noEmit 类型检查
-pnpm run check       # biome 格式 & lint 检查
-pnpm run dev         # tsc --watch
-pnpm test            # vitest run
-pnpm run test:watch  # vitest
+pnpm run build        # tsc 编译到 dist/
+pnpm run typecheck    # tsc --noEmit 类型检查
+pnpm run lint         # biome 检查（CI 用，警告也算失败）
+pnpm run format       # biome 检查并自动修复
+pnpm run dev          # tsc --watch
+pnpm run dev:run      # node --watch dist/cli.js
+pnpm test             # vitest run
+pnpm run test:watch   # vitest
+pnpm run test:coverage # 带覆盖率阈值
 ```
 
 ### 测试结构
