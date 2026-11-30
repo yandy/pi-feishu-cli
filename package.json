@@ -12,6 +12,10 @@
   ],
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yandy/pi-feishu-cli.git"
@@ -24,7 +28,7 @@
     "pi-feishu": "./dist/cli.js"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "^1.3.0",
+    "@earendil-works/pi-coding-agent": "^1.6.1",
     "@larksuiteoapi/node-sdk": "^1.66.0",
     "typebox": "*"
   },
@@ -37,13 +41,13 @@
   },
   "scripts": {
     "dev": "tsc -p tsconfig.build.json --watch",
-    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "build": "pnpm run clean && tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit",
     "check": "biome check --write",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepare": "npm run build"
+    "prepare": "pnpm run build"
   },
   "files": [
     "dist/",

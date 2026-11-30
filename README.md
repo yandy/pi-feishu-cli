@@ -4,7 +4,7 @@
 
 ## 前置要求
 
-- Node.js >= 22
+- Node.js >= 22.19
 - 已配置 Pi API 密钥（`~/.pi/agent/auth.json`）
 - 已启用机器人能力的飞书应用（权限：`im:message`、`im:message.group_msg`、`card.action.trigger`）
 
@@ -163,13 +163,13 @@ cli.ts (根目录)              CLI 入口 — 解析 CLI 参数，调用 main()
 ## 开发
 
 ```bash
-npm install
-npm run build       # tsc 编译到 dist/
-npm run typecheck   # tsc --noEmit 类型检查
-npm run check       # biome 格式 & lint 检查
-npm run dev         # tsc --watch
-npm test            # vitest run
-npm run test:watch  # vitest
+pnpm install
+pnpm run build       # tsc 编译到 dist/
+pnpm run typecheck   # tsc --noEmit 类型检查
+pnpm run check       # biome 格式 & lint 检查
+pnpm run dev         # tsc --watch
+pnpm test            # vitest run
+pnpm run test:watch  # vitest
 ```
 
 ### 测试结构
@@ -177,7 +177,7 @@ npm run test:watch  # vitest
 测试文件与 `src/` 目录结构对应，位于 `tests/` 下，使用 Vitest：
 
 ```bash
-npx vitest run tests/feishu/channel.test.ts
+pnpm exec vitest run tests/feishu/channel.test.ts
 ```
 
 ## 发布
@@ -185,7 +185,7 @@ npx vitest run tests/feishu/channel.test.ts
 通过 GitHub Release 发布到 npm（CI 工作流在 `.github/workflows/publish.yml` 中）。
 
 ```bash
-npm version patch
+pnpm version patch
 git push --tags
 # 创建 GitHub Release → 自动以 --provenance 发布
 ```
