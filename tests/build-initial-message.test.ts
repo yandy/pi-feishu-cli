@@ -6,6 +6,7 @@ function makePiArgs(overrides: Partial<{ messages: string[] }> = {}) {
     messages: [],
     fileArgs: [],
     unknownFlags: new Map(),
+    resumeFlags: [],
     diagnostics: [],
     ...overrides,
   } as Parameters<typeof buildInitialMessage>[0]["parsed"];
