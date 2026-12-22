@@ -28,7 +28,7 @@
     "pi-feishu": "./dist/cli.js"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@earendil-works/pi-coding-agent": "^1.11.0",
     "@larksuiteoapi/node-sdk": "^1.66.0",
     "typebox": "^1.4.7"
   },
