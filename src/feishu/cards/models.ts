@@ -9,13 +9,7 @@ import {
 } from "./helpers.js";
 
 type ThinkingLevel =
-  | "off"
-  | "minimal"
-  | "low"
-  | "medium"
-  | "high"
-  | "xhigh"
-  | "max";
+  "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
 export interface Model {
   provider: string;
